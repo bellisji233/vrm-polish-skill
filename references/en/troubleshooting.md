@@ -150,6 +150,18 @@ Measured during Character 2's real-time Reze playback: frames with hands inside 
 - **Action**: give layers at the same height and direction identical torso-weight proportions (`waist_blend`).
 - **Configuration key**: `waist_blend`.
 
+### Hard Armpit Stretch Bars, Back Hood Jitter, or Fold Pinches
+
+- **Symptom**: raising arms (e.g., bunny-ear or overhead poses) pulls a stiff straight bar and stretches textures across dropped-shoulder armpits; moving arms behind the back tugs or jitters back hoods/capes and creates sharp fold creases.
+- **Cause**: Tripo often outputs the entire upper garment as one watertight shell with sparse armpit triangles and an abrupt 0→1 torso-to-arm weight cliff; auto-rigging also leaks `UpperArm`/`Shoulder` weights onto closely adjacent back hoods or capes.
+- **Action**: run the standalone VRM post-processing tool `polish/post/garment_crease_fix.py` (pure Python 3 + numpy, no Blender required, preserves original vertex indices `0..N-1` and all VRM extensions):
+  1. Crack-free spatial midpoint subdivision (`--subdiv-box`) on sparse armpit/hood transition zones, appending new vertices at the end so frontend vertex-range shaders keep matching;
+  2. Strip leaked `UpperArm`/`Shoulder` weights from back attachments and reassign them to `upperChest`/`chest` (`--strip-arm-box`);
+  3. Inverse-distance harmonic Laplacian weight diffusion across armpit transitions (`--diffuse-box`);
+  4. Volume-preserving Taubin smoothing (`λ=+0.36, μ=-0.37`) with welded smooth normals (`--taubin-box`).
+- **Do not**: forcefully lift under-hood shelf vertices upward in one direction; exceeding the outer hood rim height creates inverted triangles that poke out as sawtooth artifacts when arms move behind the back.
+- **Configuration key**: standalone CLI tool `polish/post/garment_crease_fix.py`; not a `build_character.json` key.
+
 ## Textures
 
 ### Skin-Colored Clothing Edges and Blurry Small Accessories
@@ -172,6 +184,17 @@ Measured during Character 2's real-time Reze playback: frames with hands inside 
 - **Configuration keys**: `region_paint.cloth[].lift_hidden`, `siblings`, `hand_skin`.
 
 - **Note**: adjacent pieces sharing material and color (`siblings`) are found by bounding-box overlap; lower-body clothing (pants) and shoes often share a material, so shoes can be included and downward-facing surfaces such as soles recolored to match the pants (Character 2's white soles became gray-brown). Set `"siblings": false` on a separate `cloth` entry for lower-body clothing; to process only invisible faces without removing skin colors, set `"warm": 1.0` (Character 2's khaki pants append this entry through `"region_paint": {"cloth+": [...]}` in `build_overrides.json`).
+
+### Rectangular Texture Stamps, Patch-Like Cross-UV-Seam Color Cliffs, or Asymmetric Back Shadows
+
+- **Symptom**: straight-edged rectangular patches, coarse burlap-grain strips, sharp 90° "patch" color jumps across sleeves, or an asymmetric dark shadow band on only one side under a back hood.
+- **Cause**: AI UV unwrapping fragments garments into hundreds of UV islands (measured 235 islands on the Lavender Denim hoodie). Both sides of the same 3D seam land on distant UV charts with mismatched baked luminance and hue; multiplying by a runtime delighting gain map (e.g., `looks/cowboy/hoodie.png`) further amplifies the color cliff in rendered space. Plain 2D blurring smears fabric weave and cannot fix cross-island discontinuities or GPU bilinear border bleed.
+- **Action**: run the standalone VRM post-processing tool `polish/post/texture_seam_fix.py` (standard Python 3 + Pillow or Blender Python; automatically protects skin, white prints, and metal):
+  1. `--diagnose` + `--gain <gain-map>`: audits all 3D cross-UV-seam effective-RGB cliffs (`base × delight_gain`) and 3D left/right mirror color asymmetry, with an optional 1K local anomaly heatmap (`--heatmap`);
+  2. `--patches patches.json`: applies 2D multi-scale Red-Black SOR Laplace harmonic inpainting + neighbor high-frequency weave transfer to straight-edged patches/sawtooth walls, and frequency-separated coarse-grain denoising to burlap bands;
+  3. `--seam-blend`: performs 5-hop attenuated 3D cross-UV-seam full-RGB harmonization in rendered space (preserving high-frequency fabric weave) plus 32 px normalized-convolution border extrapolation to eliminate GPU bilinear seam bleed;
+  4. `--mirror-sym --mirror-box ...`: harmonizes low-frequency color symmetrically between mirrored left/right back regions (measured `0.000` L/R luminance diff under the Lavender Denim hood).
+- **Configuration key**: standalone CLI tool `polish/post/texture_seam_fix.py`; not a `build_character.json` key.
 
 ## Physics
 

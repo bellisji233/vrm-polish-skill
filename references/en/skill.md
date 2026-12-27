@@ -64,7 +64,7 @@ polish/
   face/                   facial part detection, face texture clean-up, chin, brow overlay, decals
   expr/                   expression building (runs in head profile coordinates)
   hand/                   MakeHuman template hand fitting
-  post/                   VRM post-processing: expression finalize, shoulder/knee/elbow correctives, safety shorts, leg skin tone, cuff follow, etc.
+  post/                   VRM post-processing: expression finalize, shoulder/knee/elbow correctives, safety shorts, leg skin tone, cuff follow, plus standalone VRM repair tools garment_crease_fix.py (crack-free subdivision, back-attachment arm-weight stripping, armpit diffusion, Taubin smoothing) and texture_seam_fix.py (3D cross-UV-seam RGB harmonization, 2D Laplace patch inpainting, L/R mirror symmetry)
   rig/                    rig upload export, left-right symmetry check
   measure/                body measurement, piece sheet, config generation
   profile/                head profile packing
