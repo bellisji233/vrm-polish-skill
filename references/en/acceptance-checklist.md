@@ -17,6 +17,9 @@ Before saying “finished,” inspect every item in the Director Console, save s
 - Knees: at the lowest point of a deep squat, from front and side.
 - Clothing/skin boundaries: hem, cuffs, and belt, from front, back, and low angles.
 - Full body from the back, hair from the back.
+- Pure left/right 90° side profile close-ups of shoulders, outer sleeves, and hood/collar contacts: inspect drop-shoulder stitching continuity, outer-sleeve weave consistency (no pale tape patches or mottled streaks), and hood-rim/collar contact edges for jagged white or dark shards.
+- Underlying garment check beneath movable attachments (drawstrings, ribbons, straps, bows): hide independent attachment sub-meshes or swing their spring bones outward, and inspect the exposed chest, pocket, or skirt texture for baked "ghost shadows" or metallic aglet imprints.
+- Automated texture seam & contact-normal diagnostic: run `python3 polish/post/texture_seam_fix.py <output.vrm> --diagnose --material <mat> [--gain <gain-map>]` and log cross-UV-seam RGB cliffs, same-material sibling sub-meshes, and steep/flipped contact normals (`dot < 0.25`).
 - Sleeves: while flipping the palms and raising arms overhead.
 - Small accessories: necklaces and earrings; check clarity up close.
 - Elbows: elbow tips remain visible at about 110° flexion.

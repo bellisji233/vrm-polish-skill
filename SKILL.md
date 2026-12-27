@@ -69,7 +69,7 @@ polish/
   face/                   五官部件识别、脸部贴图修整、下巴、透眉、贴片
   expr/                   表情制作（在头部档案的坐标里运行）
   hand/                   MakeHuman 模板手拟合
-  post/                   VRM 后处理：表情收尾、肩/膝/肘修正、安全短裤、腿部肤色、袖口跟随；独立 VRM 精修工具 garment_crease_fix.py（腋下/帽兜局部细分、手臂漏权清理与保体积光滑）和 texture_seam_fix.py（跨 UV 缝全 RGB 融合、2D 拉普拉斯修补与左右镜像匀色）
+  post/                   VRM 后处理：表情收尾、肩/膝/肘修正、安全短裤、腿部肤色、袖口跟随；独立 VRM 精修工具 garment_crease_fix.py（腋下/帽兜局部细分、手臂漏权清理与保体积光滑）和 texture_seam_fix.py（UV 连通孤岛隔离与兄弟子网格保护、1D 方向克隆去烘焙阴影、多轮跨 UV 缝全 RGB 融合、左右镜像匀色及接触面异常法线平滑）
   rig/                    骨骼上传文件导出、左右对称检查
   measure/                身体测量、零件图、生成配置
   profile/                打包头部档案
